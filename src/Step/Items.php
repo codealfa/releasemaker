@@ -65,6 +65,20 @@ class Items extends AbstractStep
 		$item->access     = $fileInfo->access;
 		$item->published  = 0;
 
+		/**
+		 * ARS works out an item's checksums and size from its file only when they are empty, and an edit sends back
+		 * the ones the item already has. A file deployed again under the same name (a release rebuilt with a fix)
+		 * would keep the old file's, which the update streams publish and updaters check, so leave them empty and let
+		 * ARS take them from the file Deploy just uploaded.
+		 */
+		if ($itemType === 'file')
+		{
+			foreach (['md5', 'sha1', 'sha256', 'sha384', 'sha512', 'filesize'] as $field)
+			{
+				$item->{$field} = '';
+			}
+		}
+
 		try
 		{
 			if (!empty($item->id))
